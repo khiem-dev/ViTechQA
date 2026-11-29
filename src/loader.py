@@ -29,7 +29,7 @@ def load_pdf(pdf_path):
 
 # Test 
 if __name__ == "__main__":
-    text = load_pdf("data/CV.pdf")
+    text = load_pdf("data/Chuong_trinh_dao_tao.pdf")
     
     # In 500 ký tự đầu để kiểm tra
     print("\n--- 500 ký tự đầu tiên ---")

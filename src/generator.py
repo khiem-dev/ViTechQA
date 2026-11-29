@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 import os
 from groq import Groq
 # Groq là platform cung cấp LLM inference siêu nhanh (dùng chip LPU thay vì GPU)
-# Ở đây dùng model LLaMA3 của Meta chạy trên Groq
+# Ở đây dùng model openai/gpt-oss-120b chạy trên Groq
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -42,7 +42,7 @@ TRẢ LỜI:"""
 
  4. {context} và {question} là placeholder:
     Sẽ được thay thế bằng giá trị thật khi gọi .format()
-    {context} = 5 chunks được retrieve từ ChromaDB
+    {context} = các chunks được retrieve từ ChromaDB (tối đa top_k=5)
     {question} = câu hỏi của user
 """
 
