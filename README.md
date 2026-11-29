@@ -19,7 +19,11 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 
 **Who it is for:** students, TAs, and engineers who need fast Q&A over a single Vietnamese technical PDF without sending the full document to a closed RAG SaaS.
 
-> **Known limitation:** each `/upload` call deletes the existing ChromaDB collection and rebuilds it, so the system supports only one document at a time. The `/ask` response includes `sources` (the retrieved chunk text) but does not yet return page numbers or the source filename.
+> **Known limitations:**
+> - Each `/upload` call deletes the existing ChromaDB collection and rebuilds it, so the system supports only one document at a time.
+> - The `/ask` response includes `sources` (the retrieved chunk text) but does not yet return page numbers or the source filename.
+> - The sample curriculum PDF (`data/Chuong_trinh_dao_tao.pdf`) is a scanned document with a noisy OCR text layer (missing/wrong Vietnamese diacritics and shifted table columns), which makes table-based questions harder than clean digital PDFs.
+> - Evaluation numbers below are indicative results on a small 22-question sample over a single PDF, not a formal benchmark.
 
 ---
 
@@ -75,42 +79,44 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 
 ## Evaluation & Results
 
-> **⚠️ PENDING — numbers will be filled after running `eval_rag.py`.**
-> Run the evaluation yourself (see instructions below), then replace the placeholder rows.
+Evaluation set: **22 hand-written questions** over one 17-page **scanned** Vietnamese university curriculum PDF (`data/Chuong_trinh_dao_tao.pdf`, Khóa 2023, Trường ĐH KHTN ĐHQG-HCM, with an embedded OCR text layer).
+Split: **16 answerable** (12 factoid · 4 multi-hop) and **6 unanswerable** (4 near-topic · 2 off-topic).
 
-Evaluation set: **20 hand-written questions** over `data/Chuong_trinh_dao_tao.pdf`
-(a 17-page Vietnamese university curriculum PDF, Khóa 2023, Trường ĐH KHTN ĐHQG-HCM).
-Split: 12 factoid answerable · 4 multi-hop answerable · 4 unanswerable.
+`hit@5` measures whether the gold chunk containing the answer (matched via `retrieval_keywords`, accent-insensitive) is retrieved within the top-5 chunks returned by ChromaDB. All numbers below are indicative results on this small sample, not a benchmark.
 
 | Metric | Value | Notes |
 | --- | --- | --- |
-| Retrieval hit@5 | — | Gold keyword in top-5 retrieved chunks (answerable Qs only) |
-| Auto accuracy | — | Keyword in generated answer, not a refusal |
-| **Manual accuracy** | — | **Fill after human review of `eval/results.csv`** |
-| Correct refusals | — | Unanswerable → model said "không tìm thấy" |
-| False refusals | — | Answerable → model refused (retrieval miss) |
-| Index build time | — | PDF → ChromaDB (BGE-M3 already cached) |
-| Query latency p50 | — | Embed + retrieve + Groq round-trip |
-| Chunk count | — | After 512-char / 50-overlap split |
+| Retrieval hit@5 | **68.8% (11/16)** | Gold chunk containing the answer appeared in top-5 retrieved chunks (answerable Qs) |
+| Auto accuracy | **50.0% (8/16)** | All answer keywords matched (accent-insensitive) and no refusal |
+| **Manual accuracy** | **56.2% (9/16)** | Human-verified against the PDF (`eval/results.csv`, column `manual_correct`) |
+| Correct refusals | **100.0% (6/6)** | Unanswerable → model said "không tìm thấy" |
+| False refusals | **25.0% (4/16)** | Answerable → model refused due to retrieval miss |
+| Index build time | **29.1s** | PDF → ChromaDB (53 chunks; BGE-M3 model loading excluded) |
+| Query latency p50 | **7.17s** | Embed + retrieve + Groq round-trip |
+| Chunk count | **53** | After 512-char / 50-overlap split |
 
 **To reproduce:**
 
 ```bash
 # 1. Make sure .env contains GROQ_API_KEY=<your-key>
-# 2. Run (increase --sleep if Groq rate-limits you):
+# 2. (Optional) Verify keyword specificity without calling Groq:
+python eval_rag.py --check-keywords
+
+# 3. Run evaluation (increase --sleep if Groq rate-limits you):
 python eval_rag.py \
     --pdf data/Chuong_trinh_dao_tao.pdf \
     --questions eval/questions.json \
     --sleep 3
 
-# 3. Open eval/results.csv, fill the manual_correct column (1 or 0).
-# 4. Print final summary:
+# 4. Open eval/results.csv, review answers against the PDF, and fill manual_correct (1 or 0).
+# 5. Print final summary:
 python eval_rag.py --results eval/results.csv --summary
 ```
 
-**Known failure patterns (observed during question design):**
-- Table rows in the curriculum PDF are extracted as fragmented lines by pdfplumber; a chunk may contain only the module code without the adjacent credit count, causing retrieval to find the right passage but the answer to miss the exact number.
-- Multi-hop questions that require joining two separate sections (e.g., "which semester + how many credits?") may be answered correctly on one part and missed on the other.
+**Observed failure modes (7/16 answerable questions wrong after manual review):**
+- **Retrieval misses on table/OCR-corrupted rows (5 cases: Q06, Q08, Q10, Q11, Q14):** 4 resulted in honest false refusals (`"Tôi không tìm thấy..."`) and 1 (Q06) led the LLM to return a neighboring course code (`ETC00020` instead of `ETC10013`). Heavy OCR typos in course titles (e.g., `"2Nhập0 mÒôn trí tuệ"` for Q11, `"Phép luậtđại cương"` for Q08) degrade dense retrieval.
+- **Noisy OCR values inside retrieved tables (2 cases: Q04, Q15):** Even when the gold chunk was retrieved (`hit@5 = 1`), OCR misread `10` as `15` in the thesis table row (Q04) and `CCT1.1` as `CCTL1` in the HK1 schedule (Q15), causing the grounded LLM to echo the corrupted OCR text.
+- **Auto vs. manual difference (1 case: Q16):** Auto-scoring missed Q16 because the LLM wrote `"không được tính vào"` instead of `"không tính vào"`, which was confirmed correct on manual review.
 
 ---
 
@@ -202,7 +208,8 @@ ViTechQA/
 ├── LICENSE                 # MIT
 ├── data/                   # Sample Vietnamese PDFs
 ├── eval/
-│   └── questions.json      # 20-question gold set for Chuong_trinh_dao_tao.pdf
+│   ├── questions.json      # 22-question gold set for Chuong_trinh_dao_tao.pdf
+│   └── results.csv         # Offline evaluation output with manual_correct review
 ├── frontend/               # Static upload + Q&A UI
 │   ├── index.html
 │   ├── app.js
