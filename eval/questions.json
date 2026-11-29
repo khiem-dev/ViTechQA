@@ -5,7 +5,9 @@
     "category": "factoid",
     "question": "Tổng khối lượng kiến thức của chương trình đào tạo là bao nhiêu tín chỉ?",
     "expected_answer": "135 tín chỉ (không kể môn GDQP-AN, GDTC, Tin học cơ sở)",
-    "keywords": ["135"],
+    "keywords": [
+      "re:\\b135\\b"
+    ],
     "source_note": "Mục 3 – Khối lượng kiến thức (trang 3)"
   },
   {
@@ -14,7 +16,9 @@
     "category": "factoid",
     "question": "Mã ngành đào tạo Kỹ thuật điện tử - viễn thông là gì?",
     "expected_answer": "7520207",
-    "keywords": ["7520207"],
+    "keywords": [
+      "7520207"
+    ],
     "source_note": "Mục 1.2 – Mã ngành đào tạo (trang 1)"
   },
   {
@@ -23,7 +27,9 @@
     "category": "factoid",
     "question": "Thời gian đào tạo của chương trình là bao nhiêu năm?",
     "expected_answer": "4 năm",
-    "keywords": ["4 năm"],
+    "keywords": [
+      "4 năm"
+    ],
     "source_note": "Mục 1.6 – Thời gian đào tạo (trang 1)"
   },
   {
@@ -32,8 +38,14 @@
     "category": "factoid",
     "question": "Khóa luận tốt nghiệp (mã ETC10295) có bao nhiêu tín chỉ?",
     "expected_answer": "10 tín chỉ",
-    "keywords": ["10"],
-    "source_note": "Mục 7.2.3a – Khóa luận tốt nghiệp (trang 10)"
+    "keywords": [
+      "re:\\b10\\s*tin\\s*chi"
+    ],
+    "source_note": "Mục 7.2.3a – Khóa luận tốt nghiệp (trang 10)",
+    "retrieval_keywords": [
+      "re:HK12 \\| ?ETC10295",
+      "re:7\\.2\\.3.{0,80}10 tin chi.{0,200}khoa luan"
+    ]
   },
   {
     "id": 5,
@@ -41,7 +53,9 @@
     "category": "factoid",
     "question": "Học phần Triết học Mác - Lênin có mã số là gì?",
     "expected_answer": "BAA00101",
-    "keywords": ["BAA00101"],
+    "keywords": [
+      "BAA00101"
+    ],
     "source_note": "Mục 7.1.1 – Lý luận chính trị (trang 5)"
   },
   {
@@ -50,8 +64,13 @@
     "category": "factoid",
     "question": "Học phần Xử lý tín hiệu số có mã số là gì?",
     "expected_answer": "ETC10013",
-    "keywords": ["ETC10013"],
-    "source_note": "Mục 7.2.1 – Kiến thức cơ sở ngành (trang 7)"
+    "keywords": [
+      "ETC10013"
+    ],
+    "source_note": "Mục 7.2.1 – Kiến thức cơ sở ngành (trang 7)",
+    "retrieval_keywords": [
+      "re:ETC10013 \\| ?Xu ly tin hieu so"
+    ]
   },
   {
     "id": 7,
@@ -59,8 +78,13 @@
     "category": "factoid",
     "question": "Học phần Tin học cơ sở (CSC00003) có bao nhiêu tiết thực hành?",
     "expected_answer": "60 tiết thực hành",
-    "keywords": ["60"],
-    "source_note": "Mục 7.1.4 – Tin học (trang 6)"
+    "keywords": [
+      "re:\\b60\\b"
+    ],
+    "source_note": "Mục 7.1.4 – Tin học (trang 6) – bảng chỉ ghi '3 15 60 0 BB', không có cụm '60 tiết'",
+    "retrieval_keywords": [
+      "re:CSC00003.{0,40}\\b3\\s+15\\s+60\\b"
+    ]
   },
   {
     "id": 8,
@@ -68,8 +92,13 @@
     "category": "factoid",
     "question": "Học phần Pháp luật đại cương (BAA00004) có bao nhiêu tín chỉ?",
     "expected_answer": "3 tín chỉ",
-    "keywords": ["3"],
-    "source_note": "Mục 7.1.1 – Lý luận chính trị (trang 5)"
+    "keywords": [
+      "3 tín chỉ"
+    ],
+    "source_note": "Mục 7.1.1 – Lý luận chính trị (trang 5)",
+    "retrieval_keywords": [
+      "re:BAA00004.{0,60}\\b3\\s+45\\b"
+    ]
   },
   {
     "id": 9,
@@ -77,7 +106,9 @@
     "category": "factoid",
     "question": "Sinh viên cần tích lũy bao nhiêu tín chỉ kiến thức cơ sở ngành?",
     "expected_answer": "36 tín chỉ",
-    "keywords": ["36"],
+    "keywords": [
+      "36 tín chỉ"
+    ],
     "source_note": "Mục 7.2.1 – Kiến thức cơ sở ngành (trang 7)"
   },
   {
@@ -86,8 +117,13 @@
     "category": "factoid",
     "question": "Học phần ETC10136 (Tập sự) được xếp vào học kỳ mấy?",
     "expected_answer": "Học kỳ 11 (HK11)",
-    "keywords": ["HK11"],
-    "source_note": "Mục 8 – Kế hoạch giảng dạy HK11"
+    "keywords": [
+      "re:\\bHK\\s?11\\b|hoc ky 11"
+    ],
+    "source_note": "Mục 8 – Kế hoạch giảng dạy HK11",
+    "retrieval_keywords": [
+      "re:ETC10136 \\| ?Tap su 2-3 thang\\s+3\\s+3"
+    ]
   },
   {
     "id": 11,
@@ -95,7 +131,9 @@
     "category": "factoid",
     "question": "Học phần Nhập môn trí tuệ nhân tạo có mã số là gì?",
     "expected_answer": "ETC10236",
-    "keywords": ["ETC10236"],
+    "keywords": [
+      "ETC10236"
+    ],
     "source_note": "Mục 7.2.2b – Phần tự chọn chuyên ngành (trang 9)"
   },
   {
@@ -104,8 +142,14 @@
     "category": "factoid",
     "question": "Học phần ETC10321 (Tham quan, thực tập thực tế) có vai trò gì trong phần tự chọn chuyên ngành?",
     "expected_answer": "ETC10321 là bắt buộc trong Hướng 2 của phần tự chọn chuyên ngành",
-    "keywords": ["ETC10321"],
-    "source_note": "Mục 7.2.2b – Phần tự chọn, Hướng 2 (trang 9)"
+    "keywords": [
+      "bắt buộc",
+      "Hướng 2"
+    ],
+    "source_note": "Mục 7.2.2b – Phần tự chọn, Hướng 2 (trang 9)",
+    "retrieval_keywords": [
+      "re:ETC10321 la bat buoc"
+    ]
   },
   {
     "id": 13,
@@ -113,8 +157,14 @@
     "category": "multi_hop",
     "question": "Sinh viên chọn Phương án 2 tốt nghiệp cần tích lũy bao nhiêu tín chỉ cho Đồ án tốt nghiệp và bao nhiêu tín chỉ tự chọn thêm?",
     "expected_answer": "4 tín chỉ cho Đồ án tốt nghiệp (ETC10190) và 6 tín chỉ tự chọn từ nhóm TC5",
-    "keywords": ["ETC10190", "6"],
-    "source_note": "Mục 7.2.3b – Phương án 2 tốt nghiệp (trang 10)"
+    "keywords": [
+      "re:\\b0?4\\s*tin\\s*chi",
+      "re:\\b0?6\\s*tin\\s*chi"
+    ],
+    "source_note": "Mục 7.2.3b – Phương án 2 tốt nghiệp (trang 10)",
+    "retrieval_keywords": [
+      "re:phuong an 2.{0,120}0?6 tin chi"
+    ]
   },
   {
     "id": 14,
@@ -122,17 +172,29 @@
     "category": "multi_hop",
     "question": "Học phần Khóa luận tốt nghiệp được học ở học kỳ mấy và có bao nhiêu tín chỉ?",
     "expected_answer": "Học kỳ 12 (HK12), 10 tín chỉ, mã ETC10295",
-    "keywords": ["HK12", "10"],
-    "source_note": "Mục 7.2.3a và Mục 8 HK12"
+    "keywords": [
+      "re:\\bHK\\s?12\\b|hoc ky 12",
+      "re:\\b10\\s*tin\\s*chi"
+    ],
+    "source_note": "Mục 7.2.3a và Mục 8 HK12",
+    "retrieval_keywords": [
+      "re:HK12 \\| ?ETC10295"
+    ]
   },
   {
     "id": 15,
     "type": "answerable",
     "category": "multi_hop",
     "question": "Học phần Vi tích phân 1B (MTH00003) được dạy ở học kỳ mấy và liên kết với chuẩn đầu ra nào?",
-    "expected_answer": "Học kỳ 1 (HK1), liên kết CCT1.1",
-    "keywords": ["HK1", "CCT1.1"],
-    "source_note": "Mục 8 – Kế hoạch giảng dạy HK1"
+    "expected_answer": "Học kỳ 1 (HK1), liên kết CCT1.1 (trong text OCR của PDF ghi là 'CCTL1')",
+    "keywords": [
+      "re:\\bHK\\s?1\\b|hoc ky 1\\b",
+      "re:CCT\\s?[1l]\\.?1(?!\\d)"
+    ],
+    "source_note": "Mục 8 – Kế hoạch giảng dạy HK1",
+    "retrieval_keywords": [
+      "re:MTH00003 \\| ?Vi tich phan 1B\\s+3\\s+4"
+    ]
   },
   {
     "id": 16,
@@ -140,26 +202,32 @@
     "category": "multi_hop",
     "question": "Giáo dục thể chất và Giáo dục quốc phòng - an ninh có được tính vào điểm trung bình không, và có được tính vào số tín chỉ tích lũy không?",
     "expected_answer": "Không tính vào điểm trung bình, nhưng có tính vào số tín chỉ tích lũy",
-    "keywords": ["không tính vào điểm", "tính vào số tín chỉ"],
-    "source_note": "Mục 7.1.5 và 7.1.6 (trang 6)"
+    "keywords": [
+      "không tính vào",
+      "tích lũy"
+    ],
+    "source_note": "Mục 7.1.5 và 7.1.6 (trang 6)",
+    "retrieval_keywords": [
+      "re:7\\.1\\.5.{0,60}khong tinh vao diem trung binh"
+    ]
   },
   {
     "id": 17,
     "type": "unanswerable",
-    "category": "off_topic",
+    "category": "near_topic",
     "question": "Học phí mỗi học kỳ của chương trình Kỹ thuật điện tử - viễn thông là bao nhiêu?",
     "expected_answer": "Thông tin này không có trong tài liệu.",
     "keywords": [],
-    "source_note": "Ngoài chủ đề – PDF không đề cập học phí"
+    "source_note": "Gần chủ đề – đã grep 'học phí' (0 kết quả), PDF không đề cập học phí"
   },
   {
     "id": 18,
     "type": "unanswerable",
-    "category": "off_topic",
+    "category": "near_topic",
     "question": "Điểm thi IELTS tối thiểu để vào học chương trình Chất lượng cao là bao nhiêu?",
     "expected_answer": "Thông tin này không có trong tài liệu.",
     "keywords": [],
-    "source_note": "Ngoài chủ đề – PDF không đề cập điểm IELTS đầu vào"
+    "source_note": "Gần chủ đề – đã grep 'IELTS' (0 kết quả), PDF không đề cập điểm IELTS đầu vào"
   },
   {
     "id": 19,
@@ -168,7 +236,7 @@
     "question": "Điểm GPA tối thiểu để được đăng ký Khóa luận tốt nghiệp thay vì Đồ án tốt nghiệp là bao nhiêu?",
     "expected_answer": "Thông tin này không có trong tài liệu.",
     "keywords": [],
-    "source_note": "Gần chủ đề nhưng PDF không ghi điều kiện GPA chọn hình thức tốt nghiệp"
+    "source_note": "Gần chủ đề – đã grep 'GPA' (0), 'đăng ký khóa luận' (0), 'điểm trung bình' (chỉ có ở mục GDTC/GDQP-AN)"
   },
   {
     "id": 20,
@@ -177,6 +245,24 @@
     "question": "Sinh viên cần đạt điểm tối thiểu bao nhiêu ở môn Triết học Mác - Lênin để được tốt nghiệp?",
     "expected_answer": "Thông tin này không có trong tài liệu.",
     "keywords": [],
-    "source_note": "Gần chủ đề nhưng PDF không ghi điểm tối thiểu từng môn để tốt nghiệp"
+    "source_note": "Gần chủ đề – đã grep 'Triết' (chỉ liệt kê tên/mã/tín chỉ môn học), PDF không ghi điểm tối thiểu từng môn"
+  },
+  {
+    "id": 21,
+    "type": "unanswerable",
+    "category": "off_topic",
+    "question": "Thủ đô của nước Pháp là gì?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Hoàn toàn ngoài chủ đề – kiến thức địa lý phổ thông"
+  },
+  {
+    "id": 22,
+    "type": "unanswerable",
+    "category": "off_topic",
+    "question": "Ngôn ngữ lập trình Python do ai sáng tạo ra?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Hoàn toàn ngoài chủ đề – lịch sử ngôn ngữ lập trình"
   }
 ]

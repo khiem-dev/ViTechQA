@@ -10,9 +10,10 @@ Usage:
         --top_k   5        # chunks to retrieve (keep in sync with pipeline default)
 
 What it measures (all metrics are on the small hand-written gold set):
-  hit@k          – for answerable Qs: at least one keyword appears in the
-                   retrieved chunks (retrieval quality)
-  auto_correct   – keyword(s) present in the generated answer (auto proxy)
+  hit@k          – for answerable Qs: at least one retrieval_keywords entry (falls back to
+                   keywords) appears in the retrieved chunks, i.e. the gold chunk was retrieved
+  auto_correct   – ALL answer keywords present in the generated answer and no refusal
+                   (auto proxy only; matching ignores Vietnamese accents)
   manual_correct – column left blank for human review; fill 1/0 after running
   refusal_tp     – unanswerable Q → model said "không tìm thấy" (correct)
   refusal_fp     – answerable Q   → model said "không tìm thấy" (wrong)
@@ -26,8 +27,10 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 import time
+import unicodedata
 
 from dotenv import load_dotenv
 
@@ -45,16 +48,97 @@ REFUSAL_PHRASES = [
 ]
 
 
+def strip_accents(text: str) -> str:
+    """Remove Vietnamese diacritics (and map d-stroke to d)."""
+    text = unicodedata.normalize("NFD", text).replace("đ", "d").replace("Đ", "D")
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+
+
+def normalize_text(text: str) -> str:
+    """Lowercase, strip diacritics, collapse whitespace.
+
+    The sample PDF is a scan with an OCR text layer, so accents are often wrong or missing
+    ("tín chỉ" -> "tin chi"). Matching without accents makes the checks robust to that.
+    """
+    return re.sub(r"\s+", " ", strip_accents(text).lower()).strip()
+
+
 def answer_is_refusal(text: str) -> bool:
-    t = text.lower()
-    return any(p in t for p in REFUSAL_PHRASES)
+    t = normalize_text(text)
+    return any(normalize_text(p) in t for p in REFUSAL_PHRASES)
 
 
-def keywords_in_text(keywords: list, text: str) -> bool:
+def keyword_matches(kw: str, norm_text: str) -> bool:
+    """Match a single keyword against already-normalized text.
+    Keywords prefixed with 're:' are regexes (write them WITHOUT accents, case-insensitive);
+    all other keywords use accent-insensitive substring matching.
+    """
+    if kw.startswith("re:"):
+        pattern = strip_accents(kw[3:])
+        return re.search(pattern, norm_text, flags=re.IGNORECASE) is not None
+    return normalize_text(kw) in norm_text
+
+
+def keywords_in_text(keywords: list, text: str, mode: str = "any") -> bool:
+    """mode='any': at least one keyword matches; mode='all': every keyword matches."""
     if not keywords:
         return False
-    t = text.lower()
-    return any(kw.lower() in t for kw in keywords)
+    norm = normalize_text(text)
+    fn = all if mode == "all" else any
+    return fn(keyword_matches(kw, norm) for kw in keywords)
+
+
+def retrieval_kws(q: dict) -> list:
+    """Keywords identifying the gold chunk (falls back to answer keywords)."""
+    return q.get("retrieval_keywords") or q.get("keywords", [])
+
+
+def validate_keywords(questions: list) -> None:
+    """Abort if any answerable keyword is shorter than 4 chars and not a regex."""
+    errors = []
+    for q in questions:
+        if q.get("type") != "answerable":
+            continue
+        qid = q["id"]
+        for kw in q.get("keywords", []) + q.get("retrieval_keywords", []):
+            if kw.startswith("re:"):
+                try:
+                    re.compile(strip_accents(kw[3:]), flags=re.IGNORECASE)
+                except re.error as exc:
+                    errors.append(f"  Q{qid:02d}: invalid regex {kw!r} ({exc})")
+            elif len(kw.strip()) < 4:
+                errors.append(
+                    f"  Q{qid:02d}: keyword {kw!r} is shorter than 4 characters and not a regex ('re:...')"
+                )
+    if errors:
+        print("ERROR: Keyword validation failed:", file=sys.stderr)
+        for err in errors:
+            print(err, file=sys.stderr)
+        sys.exit(1)
+
+
+def check_keyword_specificity(questions: list, chunks: list, warn_ratio: float = 0.10) -> None:
+    """Print chunk match counts for every answerable keyword and warn if >10% of chunks."""
+    total = len(chunks)
+    norm_chunks = [normalize_text(c) for c in chunks]
+    print(f"\n=== Keyword Specificity Check (total chunks = {total}) ===")
+    warnings = []
+    for q in questions:
+        if q.get("type") != "answerable":
+            continue
+        qid = q["id"]
+        for kw in retrieval_kws(q):
+            matched = sum(1 for c in norm_chunks if keyword_matches(kw, c))
+            ratio = (matched / total) if total else 0.0
+            flag = "  [WARN >10%]" if ratio > warn_ratio else ""
+            print(f"  Q{qid:02d}  {kw!r:28s} -> {matched:2d}/{total} chunks ({100 * ratio:5.1f}%){flag}")
+            if ratio > warn_ratio:
+                warnings.append((qid, kw, matched, total, ratio))
+    if warnings:
+        print(f"\n[WARN] {len(warnings)} keyword(s) appear in more than {int(warn_ratio * 100)}% of chunks:")
+        for qid, kw, matched, total, ratio in warnings:
+            print(f"  - Q{qid:02d} {kw!r}: {matched}/{total} ({100 * ratio:.1f}%)")
+    print("=========================================================\n")
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +157,8 @@ def parse_args():
                    help="Path to existing results CSV for --summary")
     p.add_argument("--summary",   action="store_true",
                    help="Print summary from an existing results.csv")
+    p.add_argument("--check-keywords", action="store_true",
+                   help="Validate keywords and print chunk specificity counts without calling Groq")
     return p.parse_args()
 
 
@@ -137,6 +223,21 @@ def main():
         print_summary(args.results)
         return
 
+    # --- load & validate questions ---
+    with open(args.questions, encoding="utf-8") as f:
+        questions = json.load(f)
+
+    validate_keywords(questions)
+
+    if args.check_keywords:
+        from src.loader import load_pdf
+        from src.chunker import chunk_text
+
+        text = load_pdf(args.pdf)
+        chunks = chunk_text(text)
+        check_keyword_specificity(questions, chunks)
+        return
+
     # --- guard: API key must exist ---
     if not os.getenv("GROQ_API_KEY"):
         print(
@@ -146,12 +247,12 @@ def main():
         )
         sys.exit(1)
 
-    # --- load questions ---
-    with open(args.questions, encoding="utf-8") as f:
-        questions = json.load(f)
-
     # --- build / load RAG index ---
-    print(f"\n[eval] Building index from: {args.pdf}")
+    print("\n[eval] Loading embedding model (excluded from build time)...")
+    from src.embedder import embed_query
+    embed_query("warm up")
+
+    print(f"[eval] Building index from: {args.pdf}")
     t_build_start = time.perf_counter()
 
     # RAGPipeline imports embedder at module level (loads BGE-M3 ~2 GB).
@@ -163,7 +264,11 @@ def main():
 
     t_build = time.perf_counter() - t_build_start
     chunk_count = rag.collection.count()
-    print(f"[eval] Index ready: {chunk_count} chunks in {t_build:.1f}s\n")
+    print(f"[eval] Index ready: {chunk_count} chunks in {t_build:.1f}s")
+
+    # --- keyword specificity check against indexed chunks ---
+    indexed_chunks = rag.collection.get(include=["documents"]).get("documents", [])
+    check_keyword_specificity(questions, indexed_chunks)
 
     # --- evaluate ---
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
@@ -204,11 +309,11 @@ def main():
 
         # Metrics
         chunks_joined = " || ".join(chunks)
-        hit = int(keywords_in_text(keywords, chunks_joined)) if qtype == "answerable" else 0
+        hit = int(keywords_in_text(retrieval_kws(q), chunks_joined, "any")) if qtype == "answerable" else 0
         refused = int(answer_is_refusal(answer))
 
         if qtype == "answerable":
-            auto_c = int(keywords_in_text(keywords, answer) and not refused)
+            auto_c = int(keywords_in_text(keywords, answer, "all") and not refused)
         else:
             auto_c = 0  # for unanswerable, refusal is the success metric
 
