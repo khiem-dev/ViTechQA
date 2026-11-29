@@ -7,6 +7,7 @@
 # Python cache
 __pycache__/
 *.pyc
+*.pyo
 
 # Virtual environment
 venv/
@@ -15,10 +16,15 @@ venv/
 # ChromaDB local database
 chroma_db/
 
+# User uploaded documents
+uploads/
+
 # Temporary files
 tempCodeRunnerFile.py
 
-# User uploaded documents 
-uploads
-
+# Personal documents (not for public repo)
 data/CV.pdf
+
+# Eval results (keep eval/results.csv if you want to show evidence;
+# add this line only if the CSV contains sensitive content)
+# eval/results.csv
