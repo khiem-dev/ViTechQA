@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Tổng khối lượng kiến thức của chương trình đào tạo là bao nhiêu tín chỉ?",
+    "expected_answer": "135 tín chỉ (không kể môn GDQP-AN, GDTC, Tin học cơ sở)",
+    "keywords": ["135"],
+    "source_note": "Mục 3 – Khối lượng kiến thức (trang 3)"
+  },
+  {
+    "id": 2,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Mã ngành đào tạo Kỹ thuật điện tử - viễn thông là gì?",
+    "expected_answer": "7520207",
+    "keywords": ["7520207"],
+    "source_note": "Mục 1.2 – Mã ngành đào tạo (trang 1)"
+  },
+  {
+    "id": 3,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Thời gian đào tạo của chương trình là bao nhiêu năm?",
+    "expected_answer": "4 năm",
+    "keywords": ["4 năm"],
+    "source_note": "Mục 1.6 – Thời gian đào tạo (trang 1)"
+  },
+  {
+    "id": 4,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Khóa luận tốt nghiệp (mã ETC10295) có bao nhiêu tín chỉ?",
+    "expected_answer": "10 tín chỉ",
+    "keywords": ["10"],
+    "source_note": "Mục 7.2.3a – Khóa luận tốt nghiệp (trang 10)"
+  },
+  {
+    "id": 5,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần Triết học Mác - Lênin có mã số là gì?",
+    "expected_answer": "BAA00101",
+    "keywords": ["BAA00101"],
+    "source_note": "Mục 7.1.1 – Lý luận chính trị (trang 5)"
+  },
+  {
+    "id": 6,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần Xử lý tín hiệu số có mã số là gì?",
+    "expected_answer": "ETC10013",
+    "keywords": ["ETC10013"],
+    "source_note": "Mục 7.2.1 – Kiến thức cơ sở ngành (trang 7)"
+  },
+  {
+    "id": 7,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần Tin học cơ sở (CSC00003) có bao nhiêu tiết thực hành?",
+    "expected_answer": "60 tiết thực hành",
+    "keywords": ["60"],
+    "source_note": "Mục 7.1.4 – Tin học (trang 6)"
+  },
+  {
+    "id": 8,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần Pháp luật đại cương (BAA00004) có bao nhiêu tín chỉ?",
+    "expected_answer": "3 tín chỉ",
+    "keywords": ["3"],
+    "source_note": "Mục 7.1.1 – Lý luận chính trị (trang 5)"
+  },
+  {
+    "id": 9,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Sinh viên cần tích lũy bao nhiêu tín chỉ kiến thức cơ sở ngành?",
+    "expected_answer": "36 tín chỉ",
+    "keywords": ["36"],
+    "source_note": "Mục 7.2.1 – Kiến thức cơ sở ngành (trang 7)"
+  },
+  {
+    "id": 10,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần ETC10136 (Tập sự) được xếp vào học kỳ mấy?",
+    "expected_answer": "Học kỳ 11 (HK11)",
+    "keywords": ["HK11"],
+    "source_note": "Mục 8 – Kế hoạch giảng dạy HK11"
+  },
+  {
+    "id": 11,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần Nhập môn trí tuệ nhân tạo có mã số là gì?",
+    "expected_answer": "ETC10236",
+    "keywords": ["ETC10236"],
+    "source_note": "Mục 7.2.2b – Phần tự chọn chuyên ngành (trang 9)"
+  },
+  {
+    "id": 12,
+    "type": "answerable",
+    "category": "factoid",
+    "question": "Học phần ETC10321 (Tham quan, thực tập thực tế) có vai trò gì trong phần tự chọn chuyên ngành?",
+    "expected_answer": "ETC10321 là bắt buộc trong Hướng 2 của phần tự chọn chuyên ngành",
+    "keywords": ["ETC10321"],
+    "source_note": "Mục 7.2.2b – Phần tự chọn, Hướng 2 (trang 9)"
+  },
+  {
+    "id": 13,
+    "type": "answerable",
+    "category": "multi_hop",
+    "question": "Sinh viên chọn Phương án 2 tốt nghiệp cần tích lũy bao nhiêu tín chỉ cho Đồ án tốt nghiệp và bao nhiêu tín chỉ tự chọn thêm?",
+    "expected_answer": "4 tín chỉ cho Đồ án tốt nghiệp (ETC10190) và 6 tín chỉ tự chọn từ nhóm TC5",
+    "keywords": ["ETC10190", "6"],
+    "source_note": "Mục 7.2.3b – Phương án 2 tốt nghiệp (trang 10)"
+  },
+  {
+    "id": 14,
+    "type": "answerable",
+    "category": "multi_hop",
+    "question": "Học phần Khóa luận tốt nghiệp được học ở học kỳ mấy và có bao nhiêu tín chỉ?",
+    "expected_answer": "Học kỳ 12 (HK12), 10 tín chỉ, mã ETC10295",
+    "keywords": ["HK12", "10"],
+    "source_note": "Mục 7.2.3a và Mục 8 HK12"
+  },
+  {
+    "id": 15,
+    "type": "answerable",
+    "category": "multi_hop",
+    "question": "Học phần Vi tích phân 1B (MTH00003) được dạy ở học kỳ mấy và liên kết với chuẩn đầu ra nào?",
+    "expected_answer": "Học kỳ 1 (HK1), liên kết CCT1.1",
+    "keywords": ["HK1", "CCT1.1"],
+    "source_note": "Mục 8 – Kế hoạch giảng dạy HK1"
+  },
+  {
+    "id": 16,
+    "type": "answerable",
+    "category": "multi_hop",
+    "question": "Giáo dục thể chất và Giáo dục quốc phòng - an ninh có được tính vào điểm trung bình không, và có được tính vào số tín chỉ tích lũy không?",
+    "expected_answer": "Không tính vào điểm trung bình, nhưng có tính vào số tín chỉ tích lũy",
+    "keywords": ["không tính vào điểm", "tính vào số tín chỉ"],
+    "source_note": "Mục 7.1.5 và 7.1.6 (trang 6)"
+  },
+  {
+    "id": 17,
+    "type": "unanswerable",
+    "category": "off_topic",
+    "question": "Học phí mỗi học kỳ của chương trình Kỹ thuật điện tử - viễn thông là bao nhiêu?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Ngoài chủ đề – PDF không đề cập học phí"
+  },
+  {
+    "id": 18,
+    "type": "unanswerable",
+    "category": "off_topic",
+    "question": "Điểm thi IELTS tối thiểu để vào học chương trình Chất lượng cao là bao nhiêu?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Ngoài chủ đề – PDF không đề cập điểm IELTS đầu vào"
+  },
+  {
+    "id": 19,
+    "type": "unanswerable",
+    "category": "near_topic",
+    "question": "Điểm GPA tối thiểu để được đăng ký Khóa luận tốt nghiệp thay vì Đồ án tốt nghiệp là bao nhiêu?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Gần chủ đề nhưng PDF không ghi điều kiện GPA chọn hình thức tốt nghiệp"
+  },
+  {
+    "id": 20,
+    "type": "unanswerable",
+    "category": "near_topic",
+    "question": "Sinh viên cần đạt điểm tối thiểu bao nhiêu ở môn Triết học Mác - Lênin để được tốt nghiệp?",
+    "expected_answer": "Thông tin này không có trong tài liệu.",
+    "keywords": [],
+    "source_note": "Gần chủ đề nhưng PDF không ghi điểm tối thiểu từng môn để tốt nghiệp"
+  }
+]
