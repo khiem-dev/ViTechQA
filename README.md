@@ -27,6 +27,24 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 
 ---
 
+## Demo
+
+### Grounded answer (web UI)
+
+![Web UI grounded answer on Chuong_trinh_dao_tao.pdf](docs/ui-answer.png)
+
+*Querying `data/Chuong_trinh_dao_tao.pdf` through the local web UI (`frontend/`) returns the grounded answer (`135 tín chỉ`).*
+
+> **Note:** Because the sample curriculum PDF is a scanned document, the raw `sources` returned by `POST /ask` contain noisy OCR text (missing/misread Vietnamese diacritics and fragmented table lines).
+
+### Out-of-scope refusal (web UI)
+
+![Web UI refusal on out-of-scope question](docs/ui-refusal.png)
+
+*An out-of-scope question (`"Thủ đô của nước Pháp là gì?"`) is refused (`"Tôi không tìm thấy thông tin này trong tài liệu."`) instead of hallucinating.*
+
+---
+
 ## Architecture & Workflow
 
 ```
@@ -82,7 +100,7 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 Evaluation set: **22 hand-written questions** over one 17-page **scanned** Vietnamese university curriculum PDF (`data/Chuong_trinh_dao_tao.pdf`, Khóa 2023, Trường ĐH KHTN ĐHQG-HCM, with an embedded OCR text layer).
 Split: **16 answerable** (12 factoid · 4 multi-hop) and **6 unanswerable** (4 near-topic · 2 off-topic).
 
-`hit@5` measures whether the gold chunk containing the answer (matched via `retrieval_keywords`, accent-insensitive) is retrieved within the top-5 chunks returned by ChromaDB. All numbers below are indicative results on this small sample, not a benchmark.
+`hit@5` measures whether the gold chunk containing the answer (matched via `retrieval_keywords`, accent-insensitive) is retrieved within the top-5 chunks returned by ChromaDB. Manual grading criterion: an answer is marked correct (`manual_correct = 1`) **only when every piece of information asked for is accurate against the original PDF** — for example, Q15 is scored `0` because the learning outcome code is wrong due to OCR noise (`"CCTL1"` instead of `"CCT1.1"`). All numbers below are indicative results on this small sample, not a benchmark.
 
 | Metric | Value | Notes |
 | --- | --- | --- |
@@ -166,11 +184,10 @@ First request that imports `src.embedder` will download **BGE-M3**; wait until t
 In another terminal:
 
 ```bash
-cd frontend
-python3 -m http.server 5500
+cd frontend && python -m http.server 5500
 ```
 
-Open [http://127.0.0.1:5500](http://127.0.0.1:5500), upload a PDF, then ask a question.
+Open [http://127.0.0.1:5500/](http://127.0.0.1:5500/), upload a PDF, then ask a question.
 
 Sample documents in-repo: `data/Chuong_trinh_dao_tao.pdf`, `data/Chuong_1_Switch.pdf`.
 
@@ -207,6 +224,7 @@ ViTechQA/
 ├── .env.example            # Template — copy to .env and add your key
 ├── LICENSE                 # MIT
 ├── data/                   # Sample Vietnamese PDFs
+├── docs/                   # Web UI demo screenshots
 ├── eval/
 │   ├── questions.json      # 22-question gold set for Chuong_trinh_dao_tao.pdf
 │   └── results.csv         # Offline evaluation output with manual_correct review
