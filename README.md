@@ -7,7 +7,7 @@
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20Store-FF6B35)](https://www.trychroma.com/)
 [![Sentence Transformers](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--m3-FFCC00)](https://huggingface.co/BAAI/bge-m3)
 [![Groq](https://img.shields.io/badge/LLM-Groq-F55036)](https://groq.com/)
-[![License](https://img.shields.io/badge/License-See%20repo-lightgrey)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
@@ -18,6 +18,8 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 **ViTechQA** lets a user upload a PDF, indexes it locally, and answers questions **only from retrieved passages**. The design targets Vietnamese text: `pdfplumber` for layout-aware extraction, **BGE-M3** (multilingual 1024-d embeddings) for retrieval, and a grounded Groq prompt that refuses to invent facts when similarity is too low.
 
 **Who it is for:** students, TAs, and engineers who need fast Q&A over a single Vietnamese technical PDF without sending the full document to a closed RAG SaaS.
+
+> **Known limitation:** each `/upload` call deletes the existing ChromaDB collection and rebuilds it, so the system supports only one document at a time. The `/ask` response includes `sources` (the retrieved chunk text) but does not yet return page numbers or the source filename.
 
 ---
 
@@ -44,29 +46,10 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 | **Chunk** | `src/chunker.py` | `RecursiveCharacterTextSplitter` (512 / overlap 50) splits on `\n\n` → `\n` → `. ` → space. |
 | **Embed** | `src/embedder.py` | `BAAI/bge-m3` encodes chunks (batch 32) and queries into 1024-d vectors. |
 | **Index** | `src/vector_store.py` | Chroma `PersistentClient` (`./chroma_db`) with **cosine** HNSW. |
-| **Retrieve** | `src/vector_store.py` `retrieve()` | Top-k neighbors; keep only distances **&lt; 0.6**; otherwise return a no-evidence fallback. |
-| **Generate** | `src/generator.py` | Groq chat completion with a Vietnamese “answer only from context” prompt, `temperature=0.1`. |
+| **Retrieve** | `src/vector_store.py` `retrieve()` | Top-k neighbors; keep only distances **< 0.6**; otherwise return a no-evidence fallback. |
+| **Generate** | `src/generator.py` | Groq chat completion (`openai/gpt-oss-120b`) with a Vietnamese "answer only from context" prompt, `temperature=0.1`. |
 | **Orchestrate** | `src/rag.py` `RAGPipeline` | Build or load index, then `ask()` → `{question, answer, sources}`. |
 | **Serve** | `main.py` | FastAPI: `GET /health`, `POST /upload`, `POST /ask`. |
-
----
-
-## Demo & Visuals
-
-> **Add these artifacts before sharing the repo with recruiters.** Replace the placeholders below.
-
-| Placeholder | What to capture | Why it matters |
-| --- | --- | --- |
-| `docs/demo.gif` | Full loop: pick PDF → Upload → ask a real question → answer appears | 10-second proof the product works |
-| `docs/ui-upload.png` | Frontend upload panel after a successful index build | Shows the product, not just a notebook |
-| `docs/ui-answer.png` | Answer box with a Vietnamese question + grounded reply | Evidence of language + RAG quality |
-| `docs/architecture.png` | Export the ASCII diagram above (Excalidraw / draw.io) | Hiring managers scan diagrams first |
-| `docs/retrieval-example.png` | Terminal or UI showing retrieved chunks vs. the question | Proves retrieval, not just “an LLM answered” |
-
-```markdown
-![Demo](docs/demo.gif)
-![Architecture](docs/architecture.png)
-```
 
 ---
 
@@ -92,18 +75,42 @@ Vietnamese technical documents (curriculum catalogs, textbooks, datasheets) are 
 
 ## Evaluation & Results
 
-The repo does **not** yet ship an evaluation script or logged benchmark. Fill this table from a small gold set (10–20 questions on `data/Chuong_trinh_dao_tao.pdf`) before interviews.
+> **⚠️ PENDING — numbers will be filled after running `eval_rag.py`.**
+> Run the evaluation yourself (see instructions below), then replace the placeholder rows.
 
-| Metric | How to measure | Result (fill in) |
+Evaluation set: **20 hand-written questions** over `data/Chuong_trinh_dao_tao.pdf`
+(a 17-page Vietnamese university curriculum PDF, Khóa 2023, Trường ĐH KHTN ĐHQG-HCM).
+Split: 12 factoid answerable · 4 multi-hop answerable · 4 unanswerable.
+
+| Metric | Value | Notes |
 | --- | --- | --- |
-| Retrieval hit@5 | Gold passage in top-5 chunks | `[X%]` |
-| Grounded accuracy | Answer judged correct vs. PDF | `[X%]` |
-| Refusal quality | Out-of-doc questions → “not in document” | `[X%]` |
-| Index build time | One PDF, cold BGE-M3 | `[Y s]` |
-| Query latency (p50) | Embed + retrieve + Groq | `[Y ms]` |
-| Chunk count | After 512 / 50 split | `[N]` |
+| Retrieval hit@5 | — | Gold keyword in top-5 retrieved chunks (answerable Qs only) |
+| Auto accuracy | — | Keyword in generated answer, not a refusal |
+| **Manual accuracy** | — | **Fill after human review of `eval/results.csv`** |
+| Correct refusals | — | Unanswerable → model said "không tìm thấy" |
+| False refusals | — | Answerable → model refused (retrieval miss) |
+| Index build time | — | PDF → ChromaDB (BGE-M3 already cached) |
+| Query latency p50 | — | Embed + retrieve + Groq round-trip |
+| Chunk count | — | After 512-char / 50-overlap split |
 
-**Suggested eval method:** 15 questions (factoid, multi-hop, unanswerable) with expected snippets; log `distances` from Chroma; score hit@k and answer faithfulness manually or with an LLM-as-judge.
+**To reproduce:**
+
+```bash
+# 1. Make sure .env contains GROQ_API_KEY=<your-key>
+# 2. Run (increase --sleep if Groq rate-limits you):
+python eval_rag.py \
+    --pdf data/Chuong_trinh_dao_tao.pdf \
+    --questions eval/questions.json \
+    --sleep 3
+
+# 3. Open eval/results.csv, fill the manual_correct column (1 or 0).
+# 4. Print final summary:
+python eval_rag.py --results eval/results.csv --summary
+```
+
+**Known failure patterns (observed during question design):**
+- Table rows in the curriculum PDF are extracted as fragmented lines by pdfplumber; a chunk may contain only the module code without the adjacent credit count, causing retrieval to find the right passage but the answer to miss the exact number.
+- Multi-hop questions that require joining two separate sections (e.g., "which semester + how many credits?") may be answered correctly on one part and missed on the other.
 
 ---
 
@@ -133,19 +140,9 @@ pip install -r requirements.txt
 ### 3. Configuration
 
 ```bash
-cp .env.example .env   # create .env.example if missing; see below
-```
-
-`.env`:
-
-```env
-GROQ_API_KEY=your_groq_api_key_here
-```
-
-Minimal `.env.example` (do not commit real keys):
-
-```env
-GROQ_API_KEY=
+cp .env.example .env
+# Edit .env and set your Groq API key:
+#   GROQ_API_KEY=gsk_...
 ```
 
 ### 4. Run the API
@@ -160,7 +157,7 @@ First request that imports `src.embedder` will download **BGE-M3**; wait until t
 
 ### 5. Open the UI
 
-In another terminal (or a simple static server):
+In another terminal:
 
 ```bash
 cd frontend
@@ -200,7 +197,12 @@ This builds an index from `data/Chuong_trinh_dao_tao.pdf` and runs three sample 
 ViTechQA/
 ├── main.py                 # FastAPI app: /health, /upload, /ask
 ├── requirements.txt
+├── eval_rag.py             # Offline evaluation script
+├── .env.example            # Template — copy to .env and add your key
+├── LICENSE                 # MIT
 ├── data/                   # Sample Vietnamese PDFs
+├── eval/
+│   └── questions.json      # 20-question gold set for Chuong_trinh_dao_tao.pdf
 ├── frontend/               # Static upload + Q&A UI
 │   ├── index.html
 │   ├── app.js
@@ -218,6 +220,6 @@ ViTechQA/
 
 ## Future Improvements
 
-1. **Gold-set evaluation** — script hit@k, grounded accuracy, and p50 latency; commit a results table so claims are measurable.
-2. **Multi-document collections** — isolate Chroma collections per file, persist across restarts, and cite page numbers in the UI (the API already returns `sources`).
-3. **Safer ingestion** — validate PDF MIME type, sanitize upload filenames, pin dependency versions, and serve the frontend from FastAPI `StaticFiles` so the demo is one command.
+1. **Multi-document collections** — isolate Chroma collections per file, persist across restarts, and cite page numbers + source filename in the response (the API already returns `sources` as chunk text).
+2. **Safer ingestion** — validate PDF MIME type, sanitize upload filenames, pin dependency versions, and serve the frontend from FastAPI `StaticFiles` so the demo is one command.
+3. **Longer context / re-ranking** — BGE-M3 supports sparse and multi-vector retrieval modes; a cross-encoder re-ranker before the LLM call could improve multi-hop accuracy.
