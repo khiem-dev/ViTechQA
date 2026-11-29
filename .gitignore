@@ -17,6 +17,7 @@ venv/
 chroma_db/
 
 # User uploaded documents
+upload/
 uploads/
 
 # Temporary files
